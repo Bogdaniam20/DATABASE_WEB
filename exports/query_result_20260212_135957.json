@@ -1,0 +1,50 @@
+[
+  {
+    "id": 5,
+    "type_pay": "наличные",
+    "currency": "BYN",
+    "date_payment": "2025-06-01"
+  },
+  {
+    "id": 7,
+    "type_pay": "карта",
+    "currency": "BYN",
+    "date_payment": "2023-10-31"
+  },
+  {
+    "id": 8,
+    "type_pay": "наличные",
+    "currency": "BYN",
+    "date_payment": "2022-07-04"
+  },
+  {
+    "id": 9,
+    "type_pay": "карта",
+    "currency": "BYN",
+    "date_payment": "2021-03-15"
+  },
+  {
+    "id": 10,
+    "type_pay": "карта",
+    "currency": "BYN",
+    "date_payment": "2020-01-01"
+  },
+  {
+    "id": 6,
+    "type_pay": "наличные",
+    "currency": "BYN",
+    "date_payment": "2024-02-14"
+  },
+  {
+    "id": 4,
+    "type_pay": "наличные",
+    "currency": "BYN",
+    "date_payment": "2020-09-22"
+  },
+  {
+    "id": 3,
+    "type_pay": "наличные",
+    "currency": "BYN",
+    "date_payment": "2021-11-11"
+  }
+]

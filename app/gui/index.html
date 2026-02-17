@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Database Web GUI</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --line: #334155;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 1400px;
+      margin: 18px auto;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    h2, h3 { margin: 0 0 10px; }
+    h2 { font-size: 18px; }
+    h3 { font-size: 15px; color: var(--muted); }
+    .row {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .row.two { grid-template-columns: 1fr 1fr; }
+    .row.three { grid-template-columns: 1fr 1fr 1fr; }
+    label { font-size: 12px; color: var(--muted); }
+    input, select, textarea, button {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #020617;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+      font-family: Consolas, monospace;
+    }
+    button {
+      cursor: pointer;
+      border-color: #0ea5e9;
+    }
+    button:hover { border-color: #7dd3fc; }
+    .actions { display: flex; gap: 8px; }
+    .actions button { flex: 1; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+    .table-wrap {
+      overflow: auto;
+      max-height: 72vh;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #020617;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 760px;
+    }
+    th, td {
+      border-bottom: 1px solid #1f2937;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #0b1220;
+      z-index: 1;
+    }
+    tr:hover { background: #0b1220; }
+    tr.row-selected { background: #10283f; }
+    .footer { margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .hidden { display: none !important; }
+    .crud-grid { grid-template-columns: 1fr 1fr 1fr; align-items: start; }
+    .crud-col {
+      border: 1px solid #1f2937;
+      border-radius: 8px;
+      padding: 8px;
+      background: #0b1220;
+    }
+    .crud-fields {
+      max-height: 180px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+    .crud-audit {
+      border: 1px dashed #334155;
+      border-radius: 8px;
+      padding: 8px;
+      background: #020617;
+    }
+    .crud-audit pre {
+      margin: 6px 0 0;
+      max-height: 120px;
+      overflow: auto;
+      font-size: 12px;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .crud-toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .crud-pane {
+      margin-top: 8px;
+      border: 1px solid #1f2937;
+      border-radius: 8px;
+      padding: 10px;
+      background: #0b1220;
+    }
+    .crud-pane.hidden {
+      display: none;
+    }
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      min-width: 260px;
+      max-width: 420px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #020617;
+      color: var(--text);
+      z-index: 9999;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .toast.ok {
+      border-color: #10b981;
+    }
+    .toast.err {
+      border-color: #ef4444;
+    }
+    body.guest-mode .wrap {
+      max-width: 760px;
+      grid-template-columns: 1fr;
+      min-height: 100vh;
+      margin: 0 auto;
+      align-items: center;
+    }
+    body.guest-mode .login-panel {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    body.guest-mode .login-panel h3 {
+      font-size: 22px;
+      margin-bottom: 14px;
+    }
+    body.guest-mode .login-panel label {
+      font-size: 14px;
+    }
+    body.guest-mode .login-panel input,
+    body.guest-mode .login-panel button,
+    body.guest-mode .login-panel select {
+      font-size: 16px;
+      padding: 12px 14px;
+    }
+    body.guest-mode #authStatusBox {
+      font-size: 14px;
+      margin-top: 12px;
+    }
+    @media (max-width: 1100px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div>
+      <div class="card login-panel">
+        <h3>Вход</h3>
+        <div class="row">
+          <div>
+            <label>Логин</label>
+            <input id="loginUsernameInput" placeholder="Введите логин" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Пароль</label>
+            <input id="loginPasswordInput" type="password" placeholder="Введите пароль" />
+          </div>
+        </div>
+        <div class="actions">
+          <button id="loginBtn">Войти</button>
+          <button id="registerBtn">Регистрация</button>
+          <button id="logoutBtn">Выйти</button>
+        </div>
+        <div class="footer" id="authStatusBox">Не авторизован.</div>
+      </div>
+
+      <div class="card requires-auth">
+        <h2>Database Web GUI</h2>
+        <div class="row">
+          <label>Table</label>
+          <select id="tableSelect"></select>
+        </div>
+        <div class="row two">
+          <div>
+            <label>Limit</label>
+            <input id="limitInput" type="number" min="1" max="1000" value="100" />
+          </div>
+          <div>
+            <label>Offset</label>
+            <input id="offsetInput" type="number" min="0" value="0" />
+          </div>
+        </div>
+        <div class="actions">
+          <button id="refreshTablesBtn">Refresh tables</button>
+          <button id="loadRowsBtn">Load rows</button>
+        </div>
+        <div class="footer" id="statusBox">Ready.</div>
+      </div>
+
+      <div class="card requires-auth">
+        <h3>Quick filters (GET)</h3>
+        <div id="filtersBox" class="row"></div>
+        <div class="actions">
+          <button id="applyFiltersBtn">Apply filters</button>
+          <button id="clearFiltersBtn">Clear filters</button>
+        </div>
+      </div>
+
+      <div class="card requires-auth">
+        <h3>CRUD</h3>
+        <div class="muted" style="margin-bottom:8px">
+          Выберите действие. Откроется отдельное окно с полями и подсказкой.
+        </div>
+        <div class="crud-toolbar">
+          <button id="openCreateBtn" type="button">Добавить</button>
+          <button id="openUpdateBtn" type="button">Изменить</button>
+          <button id="openDeleteBtn" type="button">Удалить</button>
+        </div>
+
+        <div id="createPane" class="crud-pane hidden">
+          <div class="muted">Добавление новой записи в выбранную таблицу</div>
+          <div id="createFields" class="row crud-fields" style="margin-top:8px"></div>
+          <button id="createSubmitBtn" type="button">Подтвердить добавление</button>
+        </div>
+
+        <div id="updatePane" class="crud-pane hidden">
+          <div class="muted">Изменение записи по PK. Заполните PK и новые значения</div>
+          <div id="updateFields" class="row crud-fields" style="margin-top:8px"></div>
+          <button id="updateSubmitBtn" type="button">Подтвердить изменение</button>
+        </div>
+
+        <div id="deletePane" class="crud-pane hidden">
+          <div class="muted">Удаление записи по PK</div>
+          <div id="deleteFields" class="row crud-fields" style="margin-top:8px"></div>
+          <button id="deleteSubmitBtn" type="button">Подтвердить удаление</button>
+        </div>
+
+        <div class="crud-audit" style="margin-top:8px">
+          <div class="muted" id="crudLastAction">Последнее действие: нет</div>
+          <pre id="crudLastPayload">Выберите строку или выполните действие</pre>
+        </div>
+      </div>
+
+      <div class="card requires-auth">
+        <h3>Special queries</h3>
+        <div class="row">
+          <select id="specialSelect"></select>
+        </div>
+        <button id="runSpecialBtn">Run special query</button>
+      </div>
+
+      <div class="card requires-auth">
+        <h3>Custom query + export</h3>
+        <label>SQL (read-only)</label>
+        <textarea id="sqlText">SELECT * FROM carshop.payment LIMIT 20</textarea>
+        <div style="height:8px"></div>
+        <label>Params JSON array</label>
+        <textarea id="paramsText">[]</textarea>
+        <div class="actions" style="margin-top:8px">
+          <button id="runSqlBtn">Execute SQL</button>
+          <button id="backupTableBtn">Backup table</button>
+          <button id="backupDbBtn">Backup DB</button>
+        </div>
+        <div class="row three" style="margin-top:8px">
+          <input id="exportPrefixInput" value="query_result" />
+          <select id="exportFormatSelect">
+            <option value="xlsx">xlsx</option>
+            <option value="csv">csv</option>
+            <option value="json">json</option>
+          </select>
+          <button id="exportBtn">Export</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card requires-auth">
+      <h3 id="resultTitle">Rows</h3>
+      <div class="table-wrap">
+        <table id="resultTable">
+          <thead><tr><th>No data</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="footer" id="metaBox">No results yet.</div>
+    </div>
+  </div>
+  <div id="toastBox" class="toast"></div>
+
+  <script>
+    const tableSelect = document.getElementById("tableSelect");
+    const limitInput = document.getElementById("limitInput");
+    const offsetInput = document.getElementById("offsetInput");
+    const loginUsernameInput = document.getElementById("loginUsernameInput");
+    const loginPasswordInput = document.getElementById("loginPasswordInput");
+    const authStatusBox = document.getElementById("authStatusBox");
+    const backupDbBtn = document.getElementById("backupDbBtn");
+    const statusBox = document.getElementById("statusBox");
+    const toastBox = document.getElementById("toastBox");
+    const filtersBox = document.getElementById("filtersBox");
+    const metaBox = document.getElementById("metaBox");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultTable = document.getElementById("resultTable");
+    const specialSelect = document.getElementById("specialSelect");
+
+    const createFields = document.getElementById("createFields");
+    const updateFields = document.getElementById("updateFields");
+    const deleteFields = document.getElementById("deleteFields");
+    const createPane = document.getElementById("createPane");
+    const updatePane = document.getElementById("updatePane");
+    const deletePane = document.getElementById("deletePane");
+    const crudLastAction = document.getElementById("crudLastAction");
+    const crudLastPayload = document.getElementById("crudLastPayload");
+    const sqlText = document.getElementById("sqlText");
+    const paramsText = document.getElementById("paramsText");
+    const exportPrefixInput = document.getElementById("exportPrefixInput");
+    const exportFormatSelect = document.getElementById("exportFormatSelect");
+
+    let currentColumns = [];
+    let currentPrimaryKeys = [];
+    let lastRows = [];
+    let currentRole = null;
+    let currentUsername = null;
+    let selectedPk = null;
+    let toastTimer = null;
+
+    function setAuthStatus(text, isError = false) {
+      authStatusBox.textContent = text;
+      authStatusBox.className = "footer " + (isError ? "err" : "ok");
+      if (isError && text) {
+        notify(`Ошибка: ${text}`, true);
+      }
+    }
+
+    function toggleAppVisibility() {
+      const isAuthenticated = Boolean(currentRole);
+      document.querySelectorAll(".requires-auth").forEach((el) => {
+        el.classList.toggle("hidden", !isAuthenticated);
+      });
+      document.body.classList.toggle("guest-mode", !isAuthenticated);
+    }
+
+    function updateRoleUi() {
+      const isSuper = currentRole === "superuser";
+      backupDbBtn.style.display = isSuper ? "" : "none";
+      backupDbBtn.disabled = !isSuper;
+      backupDbBtn.title = isSuper ? "" : "Доступно только суперпользователю";
+      toggleAppVisibility();
+    }
+
+    function setStatus(text, isError = false) {
+      statusBox.textContent = text;
+      statusBox.className = "footer " + (isError ? "err" : "ok");
+      if (isError && text) {
+        notify(`Ошибка: ${text}`, true);
+      }
+    }
+
+    function notify(text, isError = false) {
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+      toastBox.textContent = text;
+      toastBox.className = "toast show " + (isError ? "err" : "ok");
+      toastTimer = setTimeout(() => {
+        toastBox.className = "toast";
+      }, 2600);
+    }
+
+    function setCrudAudit(actionText, payloadObj = null) {
+      crudLastAction.textContent = `Последнее действие: ${actionText}`;
+      if (payloadObj) {
+        crudLastPayload.textContent = JSON.stringify(payloadObj, null, 2);
+      } else {
+        crudLastPayload.textContent = "Нет данных";
+      }
+    }
+
+    function openCrudPane(type) {
+      createPane.classList.toggle("hidden", type !== "create");
+      updatePane.classList.toggle("hidden", type !== "update");
+      deletePane.classList.toggle("hidden", type !== "delete");
+      if (type === "create") {
+        setStatus("Режим: добавление записи.");
+      } else if (type === "update") {
+        setStatus("Режим: изменение записи.");
+      } else if (type === "delete") {
+        setStatus("Режим: удаление записи.");
+      }
+    }
+
+    async function apiFetch(url, options = {}) {
+      const res = await fetch(url, options);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 401) {
+          currentRole = null;
+          updateRoleUi();
+          setAuthStatus("Сессия не активна. Выполните вход.", true);
+        }
+        const detail = data.detail || JSON.stringify(data);
+        throw new Error(detail);
+      }
+      return data;
+    }
+
+    async function login() {
+      const username = (loginUsernameInput.value || "").trim();
+      const password = (loginPasswordInput.value || "").trim();
+      if (!username) {
+        throw new Error("Введите логин.");
+      }
+      if (!password) {
+        throw new Error("Введите пароль.");
+      }
+      const data = await apiFetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      currentRole = data.role;
+      currentUsername = data.username || username;
+      updateRoleUi();
+      setAuthStatus(`Вы вошли: ${currentUsername} (${currentRole})`);
+      notify("Успешно: вход выполнен.");
+      loginPasswordInput.value = "";
+    }
+
+    async function register() {
+      const username = (loginUsernameInput.value || "").trim();
+      const password = (loginPasswordInput.value || "").trim();
+      if (!username) {
+        throw new Error("Введите логин для регистрации.");
+      }
+      if (!password) {
+        throw new Error("Введите пароль для регистрации.");
+      }
+      await apiFetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      setAuthStatus("Регистрация успешна. Теперь выполните вход.");
+      notify("Успешно: регистрация завершена.");
+      loginPasswordInput.value = "";
+    }
+
+    async function logout() {
+      await apiFetch("/api/auth/logout", { method: "POST" });
+      currentRole = null;
+      currentUsername = null;
+      updateRoleUi();
+      setAuthStatus("Вы вышли из приложения.");
+      setStatus("Выполните вход для работы с БД.", true);
+      notify("Вы вышли из приложения.");
+    }
+
+    async function restoreSession() {
+      const res = await fetch("/api/auth/me");
+      const data = await res.json().catch(() => ({ authenticated: false }));
+      if (data.authenticated) {
+        currentRole = data.role;
+        currentUsername = data.username || "user";
+        setAuthStatus(`Вы вошли: ${currentUsername} (${currentRole})`);
+      } else {
+        currentRole = null;
+        currentUsername = null;
+        setAuthStatus("Не авторизован.", true);
+      }
+      updateRoleUi();
+    }
+
+    function renderTable(rows) {
+      const thead = resultTable.querySelector("thead");
+      const tbody = resultTable.querySelector("tbody");
+      thead.innerHTML = "";
+      tbody.innerHTML = "";
+
+      if (!rows || rows.length === 0) {
+        thead.innerHTML = "<tr><th>No data</th></tr>";
+        return;
+      }
+
+      const headers = Object.keys(rows[0]);
+      thead.innerHTML = `<tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr>`;
+
+      const frag = document.createDocumentFragment();
+      rows.forEach((row) => {
+        const tr = document.createElement("tr");
+        tr.style.cursor = "pointer";
+        tr.title = "Click to preload row into Update/Delete forms";
+        const rowPk = extractPk(row);
+        if (selectedPk && rowMatchesPk(rowPk, selectedPk)) {
+          tr.classList.add("row-selected");
+        }
+        tr.addEventListener("click", () => preloadRowForms(row));
+        headers.forEach((h) => {
+          const td = document.createElement("td");
+          const val = row[h];
+          td.textContent = val === null || val === undefined ? "" : String(val);
+          tr.appendChild(td);
+        });
+        frag.appendChild(tr);
+      });
+      tbody.appendChild(frag);
+    }
+
+    function extractPk(row) {
+      if (!row || !currentPrimaryKeys.length) return null;
+      const pk = {};
+      currentPrimaryKeys.forEach((key) => {
+        if (row[key] !== undefined) pk[key] = row[key];
+      });
+      return Object.keys(pk).length ? pk : null;
+    }
+
+    function rowMatchesPk(rowPk, targetPk) {
+      if (!rowPk || !targetPk) return false;
+      const keys = Object.keys(targetPk);
+      if (!keys.length) return false;
+      return keys.every((k) => String(rowPk[k]) === String(targetPk[k]));
+    }
+
+    function renderFilterInputs(columns) {
+      filtersBox.innerHTML = "";
+      columns.forEach((col) => {
+        const box = document.createElement("div");
+        box.className = "row";
+        box.innerHTML = `
+          <label>${col.column_name}</label>
+          <input data-col="${col.column_name}" placeholder="value or range: 10..50" />
+        `;
+        filtersBox.appendChild(box);
+      });
+    }
+
+    function inputPlaceholder(col) {
+      const tag = col.is_primary ? "PK" : "value";
+      return `${col.data_type || "text"} (${tag})`;
+    }
+
+    function createInputPlaceholder(col) {
+      return `${col.column_name}`;
+    }
+
+    function renderCrudFields(columns, primaryKeys) {
+      const createHtml = columns.map((col) => `
+        <input
+          data-role="create"
+          data-col="${col.column_name}"
+          placeholder="${createInputPlaceholder(col)}"
+        />
+      `).join("");
+
+      const updateHtml = columns.map((col) => `
+        <input
+          data-role="update"
+          data-col="${col.column_name}"
+          data-pk="${primaryKeys.includes(col.column_name) ? "1" : "0"}"
+          placeholder="${inputPlaceholder(col)}"
+        />
+      `).join("");
+
+      const deleteHtml = primaryKeys.length
+        ? primaryKeys.map((pk) => `
+            <input
+              data-role="delete"
+              data-col="${pk}"
+              placeholder="PK: ${pk}"
+            />
+          `).join("")
+        : `<div class="muted">В таблице нет PK: удаление недоступно.</div>`;
+
+      createFields.innerHTML = createHtml || `<div class="muted">Нет колонок.</div>`;
+      updateFields.innerHTML = updateHtml || `<div class="muted">Нет колонок.</div>`;
+      deleteFields.innerHTML = deleteHtml;
+    }
+
+    function parseTypedValue(raw) {
+      const value = (raw || "").trim();
+      if (!value) return undefined;
+      if (value.toLowerCase() === "null") return null;
+      if (value.toLowerCase() === "true") return true;
+      if (value.toLowerCase() === "false") return false;
+      if (/^-?\d+(\.\d+)?$/.test(value)) return Number(value);
+      return value;
+    }
+
+    function parseParamsArray() {
+      const raw = (paramsText.value || "").trim();
+      if (!raw) return [];
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) {
+          throw new Error("Params must be JSON array.");
+        }
+        return parsed;
+      } catch (error) {
+        throw new Error("Params JSON array is invalid. Example: [1, \"abc\"]");
+      }
+    }
+
+    function collectFieldsByRole(role, { onlyPk = false, excludePk = false } = {}) {
+      const container = role === "create" ? createFields : role === "update" ? updateFields : deleteFields;
+      const result = {};
+      container.querySelectorAll(`input[data-role="${role}"][data-col]`).forEach((input) => {
+        const col = input.dataset.col;
+        const isPk = input.dataset.pk === "1" || currentPrimaryKeys.includes(col);
+        if (onlyPk && !isPk) return;
+        if (excludePk && isPk) return;
+        const parsed = parseTypedValue(input.value);
+        if (parsed !== undefined) result[col] = parsed;
+      });
+      return result;
+    }
+
+    function preloadRowForms(row) {
+      updateFields.querySelectorAll('input[data-role="update"][data-col]').forEach((input) => {
+        const col = input.dataset.col;
+        const val = row[col];
+        input.value = val === null || val === undefined ? "" : String(val);
+      });
+      deleteFields.querySelectorAll('input[data-role="delete"][data-col]').forEach((input) => {
+        const col = input.dataset.col;
+        const val = row[col];
+        input.value = val === null || val === undefined ? "" : String(val);
+      });
+      selectedPk = extractPk(row);
+      renderTable(lastRows);
+      openCrudPane("update");
+      setCrudAudit("подготовлена строка для изменения/удаления", selectedPk || row);
+      setStatus("Row preloaded into Update/Delete forms.");
+    }
+
+    async function loadTables() {
+      const data = await apiFetch("/api/tables");
+      tableSelect.innerHTML = data.tables.map((t) => `<option value="${t}">${t}</option>`).join("");
+      if (data.tables.length === 0) {
+        throw new Error("No tables found in schema.");
+      }
+      await loadColumns();
+    }
+
+    async function loadColumns() {
+      const table = tableSelect.value;
+      if (!table) return;
+      const data = await apiFetch(`/api/tables/${table}/columns`);
+      currentColumns = data.columns || [];
+      currentPrimaryKeys = data.primary_keys || [];
+      renderFilterInputs(currentColumns);
+      renderCrudFields(currentColumns, currentPrimaryKeys);
+    }
+
+    function buildQuickFilterQuery() {
+      const params = new URLSearchParams();
+      params.set("limit", limitInput.value || "100");
+      params.set("offset", offsetInput.value || "0");
+
+      filtersBox.querySelectorAll("input[data-col]").forEach((el) => {
+        const val = el.value.trim();
+        if (val) params.set(el.dataset.col, val);
+      });
+      return params.toString();
+    }
+
+    async function loadRows() {
+      const table = tableSelect.value;
+      if (!table) return;
+      const query = buildQuickFilterQuery();
+      const data = await apiFetch(`/api/tables/${table}/rows?${query}`);
+      resultTitle.textContent = `Rows: ${table}`;
+      lastRows = data.rows || [];
+      renderTable(lastRows);
+      metaBox.textContent = `Count: ${data.count || 0}`;
+    }
+
+    async function createRow() {
+      const table = tableSelect.value;
+      const payload = { data: collectFieldsByRole("create") };
+      if (!Object.keys(payload.data).length) {
+        throw new Error("Заполните хотя бы одно поле для добавления.");
+      }
+      const data = await apiFetch(`/api/tables/${table}/rows`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      setStatus("Create success.");
+      notify("Успешно: запись добавлена.");
+      setCrudAudit("добавлена запись", data.row || payload.data);
+      if (data.row) preloadRowForms(data.row);
+      await loadRows();
+    }
+
+    async function updateRow() {
+      const table = tableSelect.value;
+      const payload = {
+        pk: collectFieldsByRole("update", { onlyPk: true }),
+        data: collectFieldsByRole("update", { excludePk: true }),
+      };
+      if (!Object.keys(payload.pk).length) {
+        throw new Error("Для изменения заполните PK-поля.");
+      }
+      if (!Object.keys(payload.data).length) {
+        throw new Error("Укажите хотя бы одно новое значение для изменения.");
+      }
+      const data = await apiFetch(`/api/tables/${table}/rows`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      setStatus("Update success.");
+      notify("Успешно: запись изменена.");
+      selectedPk = payload.pk;
+      setCrudAudit("обновлена запись", data.row || { pk: payload.pk, data: payload.data });
+      await loadRows();
+    }
+
+    async function deleteRow() {
+      const table = tableSelect.value;
+      if (!currentPrimaryKeys.length) {
+        throw new Error("Удаление недоступно: у таблицы нет PK.");
+      }
+      const payload = { pk: collectFieldsByRole("delete", { onlyPk: true }) };
+      if (!Object.keys(payload.pk).length) {
+        throw new Error("Для удаления заполните PK-поля.");
+      }
+      const data = await apiFetch(`/api/tables/${table}/rows`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      selectedPk = null;
+      setStatus("Delete success.");
+      notify("Успешно: запись удалена.");
+      setCrudAudit("удалена запись", data.deleted || payload.pk);
+      await loadRows();
+    }
+
+    async function loadSpecialQueries() {
+      const data = await apiFetch("/api/queries/special");
+      specialSelect.innerHTML = data.queries
+        .map((q) => `<option value="${q.id}">${q.title}</option>`)
+        .join("");
+    }
+
+    async function runSpecialQuery() {
+      const id = specialSelect.value;
+      const data = await apiFetch(`/api/queries/special/${id}/execute`, { method: "POST" });
+      resultTitle.textContent = `Special: ${data.title}`;
+      renderTable(data.rows || []);
+      metaBox.textContent = `Count: ${data.count || 0}`;
+      setStatus("Special query executed.");
+    }
+
+    async function runSql() {
+      const payload = {
+        sql: sqlText.value,
+        params: parseParamsArray(),
+      };
+      const data = await apiFetch("/api/queries/execute", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      resultTitle.textContent = "Custom SQL";
+      renderTable(data.rows || []);
+      metaBox.textContent = `Count: ${data.count || 0}`;
+      setStatus("SQL executed.");
+    }
+
+    async function backupTable() {
+      const table = tableSelect.value;
+      const data = await apiFetch(`/api/backups/table/${table}`, { method: "POST" });
+      if (data.download_url) {
+        window.open(data.download_url, "_blank");
+      }
+      setStatus(`Table backup saved: ${data.backup_file}`);
+      notify("Успешно: бэкап таблицы создан.");
+    }
+
+    async function backupDb() {
+      if (currentRole !== "superuser") {
+        throw new Error("Операция доступна только суперпользователю.");
+      }
+      const superPassword = window.prompt("Введите пароль суперпользователя для создания бэкапа БД:");
+      if (superPassword === null) {
+        return;
+      }
+      if (!superPassword.trim()) {
+        throw new Error("Пароль суперпользователя не введен.");
+      }
+      const data = await apiFetch("/api/backups/database", {
+        method: "POST",
+        headers: { "X-Superuser-Password": superPassword.trim() },
+      });
+      if (data.download_url) {
+        window.open(data.download_url, "_blank");
+      }
+      setStatus(`DB backup saved: ${data.backup_file}`);
+      notify("Успешно: бэкап базы данных создан.");
+    }
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      try {
+        await login();
+        await loadTables();
+        await loadRows();
+        await loadSpecialQueries();
+        setStatus("Вход выполнен.");
+      } catch (e) {
+        setAuthStatus(e.message, true);
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      try {
+        await logout();
+      } catch (e) {
+        setAuthStatus(e.message, true);
+      }
+    });
+
+    document.getElementById("registerBtn").addEventListener("click", async () => {
+      try {
+        await register();
+      } catch (e) {
+        setAuthStatus(e.message, true);
+      }
+    });
+
+
+    async function exportResult() {
+      const payload = {
+        sql: sqlText.value,
+        params: parseParamsArray(),
+        format: exportFormatSelect.value,
+        filename_prefix: exportPrefixInput.value || "query_result",
+      };
+      const data = await apiFetch("/api/exports/query-results", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (data.download_url) {
+        window.open(data.download_url, "_blank");
+      }
+      setStatus(`Export saved: ${data.export_file}`);
+      notify("Успешно: результат экспортирован.");
+    }
+
+    document.getElementById("refreshTablesBtn").addEventListener("click", async () => {
+      try {
+        await loadTables();
+        setStatus("Tables refreshed.");
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    tableSelect.addEventListener("change", async () => {
+      try {
+        await loadColumns();
+        await loadRows();
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    document.getElementById("loadRowsBtn").addEventListener("click", async () => {
+      try {
+        await loadRows();
+        setStatus("Rows loaded.");
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    document.getElementById("applyFiltersBtn").addEventListener("click", async () => {
+      try {
+        await loadRows();
+        setStatus("Filters applied.");
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    document.getElementById("clearFiltersBtn").addEventListener("click", async () => {
+      filtersBox.querySelectorAll("input[data-col]").forEach((el) => (el.value = ""));
+      try {
+        await loadRows();
+        setStatus("Filters cleared.");
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    document.getElementById("openCreateBtn").addEventListener("click", () => {
+      openCrudPane("create");
+    });
+
+    document.getElementById("openUpdateBtn").addEventListener("click", () => {
+      openCrudPane("update");
+    });
+
+    document.getElementById("openDeleteBtn").addEventListener("click", () => {
+      openCrudPane("delete");
+    });
+
+    document.getElementById("createSubmitBtn").addEventListener("click", async () => {
+      try {
+        await createRow();
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    document.getElementById("updateSubmitBtn").addEventListener("click", async () => {
+      try {
+        await updateRow();
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    document.getElementById("deleteSubmitBtn").addEventListener("click", async () => {
+      try {
+        await deleteRow();
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    document.getElementById("runSpecialBtn").addEventListener("click", async () => {
+      try {
+        await runSpecialQuery();
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    document.getElementById("runSqlBtn").addEventListener("click", async () => {
+      try {
+        await runSql();
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    document.getElementById("backupTableBtn").addEventListener("click", async () => {
+      try {
+        await backupTable();
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    document.getElementById("backupDbBtn").addEventListener("click", async () => {
+      try {
+        await backupDb();
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", async () => {
+      try {
+        await exportResult();
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    });
+
+    async function init() {
+      try {
+        await restoreSession();
+        if (!currentRole) {
+          setStatus("Выполните вход для доступа к операциям.", true);
+          return;
+        }
+        await loadTables();
+        await loadRows();
+        await loadSpecialQueries();
+        setStatus("GUI loaded.");
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
