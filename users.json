@@ -4,5 +4,11 @@
     "password_hash": "fb056d23683e197dc7d068c11231b12d5f47e33074e4c4307155ff66227f48f7",
     "role": "user",
     "created_at": "2026-02-12T11:23:41.762508+00:00"
+  },
+  "213": {
+    "salt": "efa2f811bfd8d7ab45f969480057793b",
+    "password_hash": "95ee26ffe02200131ecc2b9ea7da6e7ac699179189c1fa22dd2bf74d55efe029",
+    "role": "user",
+    "created_at": "2026-02-25T05:51:21.374927+00:00"
   }
 }

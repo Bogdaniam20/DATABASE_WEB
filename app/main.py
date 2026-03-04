@@ -17,6 +17,7 @@ from app.schemas import (
     FilterRowsRequest,
     LoginRequest,
     RegisterRequest,
+    SpecialQueryCreateRequest,
     UpdateRowRequest,
 )
 from app.services import (
@@ -31,9 +32,15 @@ from app.services import (
     get_table_columns,
     get_table_rows,
     get_tables,
+    sanitize_readonly_sql,
     update_row,
 )
-from app.special_queries import SPECIAL_QUERIES, SPECIAL_QUERIES_BY_ID
+from app.special_queries import (
+    add_special_query,
+    delete_special_query,
+    get_special_query,
+    list_special_queries as get_all_special_queries,
+)
 
 app = FastAPI(
     title="Database Web API",
@@ -345,13 +352,26 @@ def remove_row(table_name: str, payload: DeleteRowRequest, session: dict[str, st
 @app.get("/api/queries/special")
 def list_special_queries(_: dict[str, str | datetime] = Depends(_require_auth)):
     return {
-        "queries": [{"id": item["id"], "title": item["title"]} for item in SPECIAL_QUERIES],
+        "queries": [{"id": item["id"], "title": item["title"]} for item in get_all_special_queries()],
     }
+
+
+@app.post("/api/queries/special")
+def create_special_query(
+    payload: SpecialQueryCreateRequest,
+    _: dict[str, str | datetime] = Depends(_require_auth),
+):
+    try:
+        safe_sql = sanitize_readonly_sql(payload.sql)
+        item = add_special_query(payload.title, safe_sql)
+        return {"query": {"id": item["id"], "title": item["title"]}}
+    except Exception as exc:
+        _handle_error(exc)
 
 
 @app.post("/api/queries/special/{query_id}/execute")
 def execute_special_query(query_id: str, _: dict[str, str | datetime] = Depends(_require_auth)):
-    query = SPECIAL_QUERIES_BY_ID.get(query_id)
+    query = get_special_query(query_id)
     if not query:
         raise HTTPException(status_code=404, detail=f"Unknown special query id: {query_id}")
     try:
@@ -363,6 +383,15 @@ def execute_special_query(query_id: str, _: dict[str, str | datetime] = Depends(
             "count": len(rows),
             "rows": rows,
         }
+    except Exception as exc:
+        _handle_error(exc)
+
+
+@app.delete("/api/queries/special/{query_id}")
+def remove_special_query(query_id: str, _: dict[str, str | datetime] = Depends(_require_auth)):
+    try:
+        deleted = delete_special_query(query_id)
+        return {"deleted": {"id": deleted["id"], "title": deleted["title"]}}
     except Exception as exc:
         _handle_error(exc)
 

@@ -1,5 +1,6 @@
 import csv
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -15,7 +16,7 @@ from app.config import settings
 from app.database import get_cursor
 from app.schemas import FilterCondition, FilterRowsRequest
 
-IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]*$")
 READONLY_SQL_RE = re.compile(r"^\s*(select|with|show|explain)\b", re.IGNORECASE | re.DOTALL)
 SQL_SELECT_END_RE = re.compile(r";\s*$")
 
@@ -418,13 +419,17 @@ def backup_database() -> Path:
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     file_path = settings.backup_dir / f"db_backup_{settings.db_name}_{timestamp}.sql"
     pg_dump_executable = resolve_pg_dump_path()
-    env = {
-        "PGHOST": settings.db_host,
+    host = settings.db_host
+    if (host or "").lower() in ("localhost", "localhost."):
+        host = "127.0.0.1"
+    env = os.environ.copy()
+    env.update({
+        "PGHOST": host,
         "PGPORT": str(settings.db_port),
         "PGDATABASE": settings.db_name,
         "PGUSER": settings.db_user,
         "PGPASSWORD": settings.db_password,
-    }
+    })
     command = [
         pg_dump_executable,
         "--schema",
@@ -436,10 +441,23 @@ def backup_database() -> Path:
         "--file",
         str(file_path),
     ]
-    process = subprocess.run(command, capture_output=True, text=True, env=env, check=False)
+    process = subprocess.run(
+        command,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+        check=False,
+    )
     if process.returncode != 0:
-        stderr = (process.stderr or "").strip()
-        raise RuntimeError(f"pg_dump failed: {stderr or 'unknown error'}")
+        err_parts = []
+        if process.stderr:
+            err_parts.append(process.stderr.strip())
+        if process.stdout:
+            err_parts.append(process.stdout.strip())
+        err_msg = " | ".join(err_parts) if err_parts else "unknown error"
+        raise RuntimeError(f"pg_dump failed: {err_msg}")
     return file_path
 
 

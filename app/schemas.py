@@ -51,3 +51,8 @@ class LoginRequest(BaseModel):
 class RegisterRequest(BaseModel):
     username: str
     password: str
+
+
+class SpecialQueryCreateRequest(BaseModel):
+    title: str
+    sql: str
