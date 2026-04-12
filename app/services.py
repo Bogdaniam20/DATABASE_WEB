@@ -170,6 +170,80 @@ def get_primary_keys(table_name: str) -> list[str]:
         return [row["column_name"] for row in cursor.fetchall()]
 
 
+def get_foreign_keys(table_name: str) -> list[dict[str, Any]]:
+    """Возвращает список FK: column_name, referenced_table, referenced_column."""
+    ensure_valid_identifier(table_name, "table name")
+    with get_cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT
+                kcu.column_name,
+                ccu.table_name AS referenced_table,
+                ccu.column_name AS referenced_column
+            FROM information_schema.table_constraints tc
+            JOIN information_schema.key_column_usage kcu
+              ON tc.constraint_name = kcu.constraint_name
+             AND tc.table_schema = kcu.table_schema
+            JOIN information_schema.constraint_column_usage ccu
+              ON tc.constraint_name = ccu.constraint_name
+             AND tc.table_schema = ccu.table_schema
+            WHERE tc.table_schema = %s
+              AND tc.table_name = %s
+              AND tc.constraint_type = 'FOREIGN KEY'
+            ORDER BY kcu.ordinal_position
+            """,
+            (settings.db_schema, table_name),
+        )
+        return normalize_rows(cursor.fetchall())
+
+
+def get_column_options(
+    table_name: str,
+    column_name: str,
+    referenced_table: str | None = None,
+    referenced_column: str | None = None,
+    limit: int = 500,
+) -> list[dict[str, Any]]:
+    """
+    Возвращает опции для select: [{value, label}, ...].
+    Для FK — из referenced_table, иначе DISTINCT из текущей таблицы.
+    """
+    ensure_valid_identifier(table_name, "table name")
+    ensure_valid_identifier(column_name, "column name")
+    if referenced_table:
+        ensure_valid_identifier(referenced_table, "referenced table")
+    if referenced_column:
+        ensure_valid_identifier(referenced_column, "referenced column")
+
+    src_table = referenced_table or table_name
+    src_column = referenced_column or column_name
+    ensure_valid_identifier(src_table, "source table")
+    ensure_valid_identifier(src_column, "source column")
+
+    with get_cursor() as cursor:
+        quoted = quote_table(src_table)
+        cursor.execute(
+            sql.SQL("SELECT DISTINCT {} FROM {} ORDER BY 1 LIMIT %s").format(
+                sql.Identifier(src_column),
+                quoted,
+            ),
+            (limit,),
+        )
+        rows = cursor.fetchall()
+
+    result: list[dict[str, Any]] = []
+    for row in rows:
+        val = row.get(src_column)
+        if val is None:
+            result.append({"value": "", "label": "(пусто)"})
+        else:
+            label = str(val)
+            if len(label) > 80:
+                label = label[:77] + "..."
+            result.append({"value": str(val), "label": label})
+    return result
+
+
 def get_table_rows(
     table_name: str,
     filters: dict[str, Any] | None = None,

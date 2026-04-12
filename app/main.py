@@ -28,6 +28,8 @@ from app.services import (
     execute_readonly_query,
     export_query_result,
     filter_table_rows,
+    get_column_options,
+    get_foreign_keys,
     get_primary_keys,
     get_table_columns,
     get_table_rows,
@@ -286,7 +288,34 @@ def list_table_columns(table_name: str, session: dict[str, str | datetime] = Dep
         _ensure_table_access(session, table_name)
         columns = get_table_columns(table_name)
         primary_keys = get_primary_keys(table_name)
+        foreign_keys = get_foreign_keys(table_name)
+        fk_map = {fk["column_name"]: fk for fk in foreign_keys}
+        for col in columns:
+            fk = fk_map.get(col["column_name"])
+            if fk:
+                col["fk_referenced_table"] = fk["referenced_table"]
+                col["fk_referenced_column"] = fk["referenced_column"]
         return {"table": table_name, "primary_keys": primary_keys, "columns": columns}
+    except Exception as exc:
+        _handle_error(exc)
+
+
+@app.get("/api/tables/{table_name}/columns/{column_name}/options")
+def list_column_options(
+    table_name: str,
+    column_name: str,
+    referenced_table: str | None = Query(default=None),
+    referenced_column: str | None = Query(default=None),
+    session: dict[str, str | datetime] = Depends(_require_auth),
+):
+    try:
+        _ensure_table_access(session, table_name)
+        options = get_column_options(
+            table_name, column_name,
+            referenced_table=referenced_table,
+            referenced_column=referenced_column,
+        )
+        return {"options": options}
     except Exception as exc:
         _handle_error(exc)
 

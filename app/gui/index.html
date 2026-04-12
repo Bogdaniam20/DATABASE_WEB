@@ -23,12 +23,12 @@
       color: var(--text);
     }
     .wrap {
-      max-width: 1400px;
-      margin: 18px auto;
-      padding: 0 14px;
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 14px;
+      max-width: 100%;
+      margin: 0;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .card {
       background: var(--card);
@@ -113,18 +113,29 @@
       background: #0b1220;
     }
     .crud-fields {
-      max-height: 180px;
+      max-height: 220px;
       overflow: auto;
       padding-right: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 16px;
+      align-content: start;
+    }
+    .crud-fields .crud-field {
+      min-width: 0;
     }
     .crud-field {
       display: grid;
       grid-template-columns: 1fr;
       gap: 4px;
       min-width: 0;
+    }
+    .crud-field input,
+    .crud-field select {
+      width: 100%;
+      min-width: 0;
+      padding: 8px 10px;
+      font-size: 14px;
     }
     .crud-field label {
       font-size: 12px;
@@ -139,8 +150,8 @@
       background: #020617;
     }
     .crud-audit pre {
-      margin: 6px 0 0;
-      max-height: 120px;
+      margin: 4px 0 0;
+      max-height: 80px;
       overflow: auto;
       font-size: 12px;
       color: var(--text);
@@ -157,8 +168,18 @@
       margin-top: 8px;
       border: 1px solid #1f2937;
       border-radius: 8px;
-      padding: 10px;
+      padding: 14px 16px;
       background: #0b1220;
+    }
+    .crud-pane-title {
+      margin: 8px 0 4px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .crud-pane-hint {
+      margin: 0;
+      font-size: 12px;
     }
     .crud-pane.hidden {
       display: none;
@@ -256,9 +277,8 @@
     }
     body.guest-mode .wrap {
       max-width: 760px;
-      grid-template-columns: 1fr;
-      min-height: 100vh;
       margin: 0 auto;
+      min-height: 100vh;
       align-items: center;
     }
     body.guest-mode .login-panel {
@@ -289,8 +309,11 @@
       align-items: center;
       background: #0b1220;
       border-bottom: 1px solid var(--line);
-      padding: 0 8px;
+      padding: 0 4px;
       min-height: 28px;
+    }
+    .menu-wrap {
+      position: relative;
     }
     .menu-item {
       padding: 4px 12px;
@@ -305,15 +328,21 @@
     }
     .menu-dropdown {
       position: absolute;
-      top: 28px;
+      top: 100%;
       left: 0;
       min-width: 160px;
+      max-height: 320px;
+      overflow-y: auto;
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 6px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.4);
       z-index: 10000;
       padding: 4px 0;
+    }
+    .menu-dropdown-list {
+      max-height: 280px;
+      overflow-y: auto;
     }
     .menu-dropdown.hidden { display: none !important; }
     .menu-dropdown-item {
@@ -340,173 +369,270 @@
       color: var(--muted);
       margin-top: 4px;
     }
-    .card[data-panel] { transition: border-color 0.15s; }
-    .card[data-panel].panel-active {
+    .card[data-panel], .toolbar[data-panel], .filter-bar[data-panel] { transition: border-color 0.15s; }
+    .card[data-panel].panel-active, .toolbar[data-panel].panel-active, .filter-bar[data-panel].panel-active {
       border-color: var(--accent);
       box-shadow: 0 0 0 1px var(--accent);
     }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .toolbar-group label {
+      margin: 0;
+      white-space: nowrap;
+    }
+    .toolbar select, .toolbar input[type="number"], .toolbar input[type="text"] {
+      width: auto;
+      min-width: 80px;
+    }
+    .toolbar button {
+      width: auto;
+      padding: 6px 12px;
+      white-space: nowrap;
+    }
+    .toolbar-sep {
+      width: 1px;
+      height: 24px;
+      background: var(--line);
+      margin: 0 4px;
+    }
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+    }
+    .filter-bar label { margin: 0; }
+    .filter-bar select { min-width: 120px; }
+    .filter-bar input[type="text"] { min-width: 180px; }
+    .filter-bar button { padding: 6px 14px; }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .filter-grid .crud-field { min-width: 0; }
+    .filter-grid label { font-size: 11px; }
+    .hidden-select, .hidden-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .form-gate {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 4px 0;
+      cursor: default;
+      margin-bottom: 4px;
+    }
+    .form-gate:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .main-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 280px) 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .main-layout { grid-template-columns: 1fr; }
+    }
+    .sidebar-panels {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-panels .card {
+      margin-bottom: 0;
+    }
+    .panels-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .panels-row .card {
+      flex: 1 1 200px;
+      min-width: 0;
+    }
+    .result-area {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .result-card {
+      flex: 1;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+    }
+    .result-card .table-wrap, .result-card .json-wrap {
+      flex: 1;
+      min-height: 40vh;
+    }
     @media (max-width: 1100px) {
-      .wrap { grid-template-columns: 1fr; }
+      .toolbar { flex-direction: column; align-items: stretch; }
     }
   </style>
 </head>
 <body>
   <nav id="menuBar" class="menu-bar requires-auth" role="menubar" tabindex="-1">
-    <div class="menu-file-wrap" style="position:relative">
-      <button id="menuFile" class="menu-item" type="button" role="menuitem" aria-haspopup="true">File</button>
-      <div id="menuFileDropdown" class="menu-dropdown hidden" role="menu" style="left:0">
+    <div class="menu-wrap" style="position:relative">
+      <button id="menuFile" class="menu-item" type="button" role="menuitem" aria-haspopup="true">Файл</button>
+      <div id="menuFileDropdown" class="menu-dropdown hidden" role="menu">
         <button id="menuExit" class="menu-dropdown-item" type="button" role="menuitem">Выход <kbd>Alt+E</kbd></button>
+      </div>
+    </div>
+    <div class="menu-wrap" style="position:relative">
+      <button id="menuTables" class="menu-item" type="button" role="menuitem" aria-haspopup="true">Таблицы</button>
+      <div id="menuTablesDropdown" class="menu-dropdown hidden" role="menu">
+        <div id="menuTablesList" class="menu-dropdown-list"></div>
+      </div>
+    </div>
+    <div class="menu-wrap" style="position:relative">
+      <button id="menuOperations" class="menu-item" type="button" role="menuitem" aria-haspopup="true">Операции</button>
+      <div id="menuOperationsDropdown" class="menu-dropdown hidden" role="menu">
+        <button id="menuOpView" class="menu-dropdown-item" type="button" role="menuitem">Просмотр</button>
+        <button id="menuOpAdd" class="menu-dropdown-item" type="button" role="menuitem">Добавить</button>
+        <button id="menuOpUpdate" class="menu-dropdown-item" type="button" role="menuitem">Изменить</button>
+        <button id="menuOpDelete" class="menu-dropdown-item" type="button" role="menuitem">Удалить</button>
+        <button id="menuOpQueries" class="menu-dropdown-item" type="button" role="menuitem">Запросы</button>
+        <button id="menuOpSaveQuery" class="menu-dropdown-item" type="button" role="menuitem">Сохранить запрос</button>
+        <button id="menuOpBackup" class="menu-dropdown-item" type="button" role="menuitem">Бэкап</button>
       </div>
     </div>
   </nav>
   <div class="wrap">
-    <div>
-      <div id="loginPanel" class="card login-panel">
-        <h3>Вход</h3>
-        <div class="row">
-          <div>
-            <label>Логин</label>
-            <input id="loginUsernameInput" placeholder="Введите логин" />
-          </div>
+    <div id="loginPanel" class="card login-panel">
+      <h3>Вход</h3>
+      <div class="row">
+        <div>
+          <label>Логин</label>
+          <input id="loginUsernameInput" placeholder="Введите логин" />
         </div>
-        <div class="row">
-          <div>
-            <label>Пароль</label>
-            <input id="loginPasswordInput" type="password" placeholder="Введите пароль" />
-          </div>
-        </div>
-        <div class="actions">
-          <button id="loginBtn">Войти</button>
-          <button id="registerBtn">Регистрация</button>
-        </div>
-        <div class="footer" id="authStatusBox">Не авторизован.</div>
       </div>
-
-      <div class="card requires-auth" data-panel="main" data-panel-label="Главная">
-        <h2>Веб-интерфейс базы данных</h2>
-        <div class="row">
-          <label>Таблица</label>
-          <select id="tableSelect"></select>
+      <div class="row">
+        <div>
+          <label>Пароль</label>
+          <input id="loginPasswordInput" type="password" placeholder="Введите пароль" />
         </div>
-        <div class="row two">
-          <div>
-            <label>Лимит</label>
-            <input id="limitInput" type="number" min="1" max="1000" value="100" />
-          </div>
-          <div>
-            <label>Смещение</label>
-            <input id="offsetInput" type="number" min="0" value="0" />
-          </div>
-        </div>
-        <div class="actions">
-          <button id="refreshTablesBtn">Обновить таблицы</button>
-          <button id="loadRowsBtn">Загрузить строки</button>
-          <button id="logoutBtn">Выйти</button>
-        </div>
-        <div class="footer" id="statusBox">Готово.</div>
       </div>
+      <div class="actions">
+        <button id="loginBtn">Войти</button>
+        <button id="registerBtn">Регистрация</button>
+      </div>
+      <div class="footer" id="authStatusBox">Не авторизован.</div>
+    </div>
 
-      <div class="card requires-auth" data-panel="filters" data-panel-label="Фильтры">
-        <button id="filtersToggleBtn" class="collapse-toggle" data-target="filtersBody" type="button">Быстрые фильтры (GET)</button>
-        <div id="filtersBody" class="collapse-body hidden">
-          <div id="filtersBox" class="row"></div>
-          <div class="actions">
-            <button id="applyFiltersBtn">Применить фильтры</button>
-            <button id="clearFiltersBtn">Очистить фильтры</button>
+    <div id="filterBar" class="toolbar requires-auth" data-panel="toolbar" data-panel-label="Панель">
+      <div class="toolbar-group">
+        <label>Таблица</label>
+        <select id="tableSelect"></select>
+      </div>
+      <div class="toolbar-sep"></div>
+      <button id="loadRowsBtn" type="button">Загрузить</button>
+      <button id="refreshTablesBtn" type="button" title="Обновить список таблиц">↻</button>
+      <button id="openCreateBtn" class="hidden-input" style="display:none"></button>
+      <button id="openUpdateBtn" class="hidden-input" style="display:none"></button>
+      <button id="openDeleteBtn" class="hidden-input" style="display:none"></button>
+      <button id="exportBtn" class="hidden-input" style="display:none"></button>
+      <button id="backupTableBtn" class="hidden-input" style="display:none"></button>
+      <button id="backupDbBtn" class="hidden-input" style="display:none"></button>
+      <input id="limitInput" type="number" min="1" max="1000" value="100" class="hidden-input" />
+      <input id="offsetInput" type="number" min="0" value="0" class="hidden-input" />
+      <button id="logoutBtn" class="hidden-input" style="display:none"></button>
+    </div>
+
+    <div id="expandablePanels" class="requires-auth main-layout">
+      <div class="sidebar-panels">
+      <div class="card" data-panel="filters" data-panel-label="Фильтры">
+        <button id="filtersToggleBtn" class="collapse-toggle active" data-target="filtersBody" type="button">Фильтры</button>
+        <div id="filtersBody" class="collapse-body">
+          <div class="muted" style="font-size:11px;margin-bottom:6px">Формат: 10..50, ..50, 10..</div>
+          <div id="filtersBox" class="filter-grid"></div>
+          <div class="dialog-actions" style="margin-top:8px">
+            <button id="applyFiltersBtn" type="button">Применить</button>
+            <button id="clearFiltersBtn" type="button">Очистить</button>
           </div>
         </div>
       </div>
-
-      <div class="card requires-auth" data-panel="crud" data-panel-label="CRUD">
-        <button id="crudToggleBtn" class="collapse-toggle" data-target="crudBody" type="button">CRUD</button>
+      <div class="card" data-panel="crud" data-panel-label="CRUD">
+        <button id="crudToggleBtn" class="collapse-toggle" data-target="crudBody" type="button">Добавить / Изменить / Удалить</button>
         <div id="crudBody" class="collapse-body hidden">
-          <div class="muted" style="margin-bottom:8px">
-            Выберите действие. Откроется отдельное окно с полями и подсказкой.
-          </div>
-          <div class="crud-toolbar">
-            <button id="openCreateBtn" type="button">Добавить</button>
-            <button id="openUpdateBtn" type="button">Изменить</button>
-            <button id="openDeleteBtn" type="button">Удалить</button>
-          </div>
-
           <div id="createPane" class="crud-pane hidden">
-            <div class="muted">Добавление новой записи в выбранную таблицу</div>
-            <div id="createFields" class="row crud-fields" style="margin-top:8px"></div>
+            <h4 class="crud-pane-title">Добавление</h4>
+            <div id="createFields" class="crud-fields" style="margin-top:8px"></div>
             <div class="dialog-actions">
-              <button id="createCancelBtn" type="button" title="Esc">Cancel</button>
+              <button id="createCancelBtn" type="button" title="Esc">Отмена</button>
               <button id="createSubmitBtn" type="button" title="Enter">OK</button>
             </div>
           </div>
-
           <div id="updatePane" class="crud-pane hidden">
-            <div class="muted">Изменение записи по PK. Заполните PK и новые значения</div>
+            <div class="muted" style="font-size:11px">Изменение по PK</div>
             <div id="updateFields" class="row crud-fields" style="margin-top:8px"></div>
             <div class="dialog-actions">
-              <button id="updateCancelBtn" type="button" title="Esc">Cancel</button>
+              <button id="updateCancelBtn" type="button" title="Esc">Отмена</button>
               <button id="updateSubmitBtn" type="button" title="Enter">OK</button>
             </div>
           </div>
-
           <div id="deletePane" class="crud-pane hidden">
-            <div class="muted">Удаление записи по PK</div>
+            <div class="muted" style="font-size:11px">Удаление по PK</div>
             <div id="deleteFields" class="row crud-fields" style="margin-top:8px"></div>
             <div class="dialog-actions">
-              <button id="deleteCancelBtn" type="button" title="Esc">Cancel</button>
+              <button id="deleteCancelBtn" type="button" title="Esc">Отмена</button>
               <button id="deleteSubmitBtn" type="button" title="Enter">OK</button>
             </div>
           </div>
-
           <div class="crud-audit" style="margin-top:8px">
             <div class="muted" id="crudLastAction">Последнее действие: нет</div>
             <pre id="crudLastPayload">Выберите строку или выполните действие</pre>
           </div>
         </div>
       </div>
-
-      <div class="card requires-auth" data-panel="special" data-panel-label="Спецзапросы">
-        <button id="specialToggleBtn" class="collapse-toggle" data-target="specialBody" type="button">Специальные запросы</button>
+      <div class="card" data-panel="special" data-panel-label="Спецзапросы">
+        <button id="specialToggleBtn" class="collapse-toggle" data-target="specialBody" type="button">Спецзапросы</button>
         <div id="specialBody" class="collapse-body hidden">
-          <div class="row">
-            <select id="specialSelect"></select>
-          </div>
-          <div class="actions">
-            <button id="runSpecialBtn">Выполнить спецзапрос</button>
-            <button id="deleteSpecialBtn" type="button">Удалить спецзапрос</button>
-          </div>
-          <div style="height:8px"></div>
-          <div class="muted">Добавить специальный запрос</div>
-          <div class="row" style="margin-top:8px">
-            <input id="specialTitleInput" placeholder="Название запроса" />
-            <textarea id="specialSqlInput" placeholder="SELECT ..."></textarea>
-            <button id="addSpecialBtn" type="button">Добавить спецзапрос</button>
+          <select id="specialSelect" style="margin-bottom:6px"></select>
+          <button id="runSpecialBtn" type="button" style="width:100%;margin-bottom:8px">Выполнить</button>
+          <div class="muted" style="font-size:11px;margin-bottom:4px">Новый запрос</div>
+          <input id="specialTitleInput" placeholder="Название" style="margin-bottom:4px" />
+          <textarea id="specialSqlInput" placeholder="SELECT ..." style="min-height:60px;margin-bottom:6px"></textarea>
+          <div class="dialog-actions">
+            <button id="addSpecialBtn" type="button">Добавить</button>
+            <button id="deleteSpecialBtn" type="button">Удалить</button>
           </div>
         </div>
       </div>
-
-      <div class="card requires-auth" data-panel="sql" data-panel-label="SQL + экспорт">
-        <button id="sqlToggleBtn" class="collapse-toggle" data-target="sqlBody" type="button">SQL-запрос + экспорт</button>
+      <div class="card" data-panel="sql" data-panel-label="SQL">
+        <button id="sqlToggleBtn" class="collapse-toggle" data-target="sqlBody" type="button">SQL</button>
         <div id="sqlBody" class="collapse-body hidden">
-          <label>SQL (только чтение)</label>
-          <textarea id="sqlText">SELECT * FROM carshop.payment LIMIT 20</textarea>
-          <div class="actions" style="margin-top:8px">
-            <button id="runSqlBtn">Выполнить SQL</button>
-            <button id="backupTableBtn">Бэкап таблицы</button>
-            <button id="backupDbBtn">Бэкап БД</button>
-          </div>
-          <div class="row three" style="margin-top:8px">
-            <input id="exportPrefixInput" value="query_result" />
+          <textarea id="sqlText" style="min-height:70px">SELECT * FROM carshop.payment LIMIT 20</textarea>
+          <button id="runSqlBtn" type="button" style="width:100%;margin:6px 0">Выполнить</button>
+          <div class="row two" style="gap:6px;margin:0">
+            <input id="exportPrefixInput" value="query_result" placeholder="Префикс" />
             <select id="exportFormatSelect">
               <option value="xlsx">xlsx</option>
               <option value="csv">csv</option>
               <option value="json">json</option>
             </select>
-            <button id="exportBtn">Экспорт</button>
           </div>
         </div>
       </div>
-    </div>
-
-    <div class="card requires-auth" data-panel="result" data-panel-label="Результат">
+      </div>
+    <div class="result-area">
+    <div class="card requires-auth result-card" data-panel="result" data-panel-label="Результат">
       <h3 id="resultTitle">Строки</h3>
       <div class="result-tabs">
         <button id="resultTabTable" class="result-tab active" type="button">Табл</button>
@@ -520,11 +646,13 @@
       </div>
       <pre id="resultJsonView" class="json-wrap hidden">[]</pre>
       <div class="footer" id="metaBox">Пока нет результатов.</div>
+      <div class="footer" id="statusBox">Готово.</div>
+    </div>
     </div>
   </div>
   <div id="toastBox" class="toast"></div>
   <div class="keyboard-hint requires-auth" style="padding:4px 14px;border-top:1px solid var(--line)">
-    ↑↓ — панели | Enter — войти | Esc — выйти | F10 — меню | Результат: ↑↓←→ по строкам | Alt+T — выбор таблицы | Ctrl+Shift/Alt+A/V/D/U/Q/S/B/E — действия
+    ↑↓←→ — навигация | Enter — применить | Esc — выход
   </div>
 
   <script>
@@ -535,6 +663,9 @@
     const loginPasswordInput = document.getElementById("loginPasswordInput");
     const loginPanel = document.getElementById("loginPanel");
     const logoutBtn = document.getElementById("logoutBtn");
+    const loadRowsBtn = document.getElementById("loadRowsBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const backupTableBtn = document.getElementById("backupTableBtn");
     const authStatusBox = document.getElementById("authStatusBox");
     const backupDbBtn = document.getElementById("backupDbBtn");
     const statusBox = document.getElementById("statusBox");
@@ -566,6 +697,7 @@
 
     let currentColumns = [];
     let currentPrimaryKeys = [];
+    let columnOptionsMap = {};
     let lastRows = [];
     let currentRole = null;
     let currentUsername = null;
@@ -635,7 +767,7 @@
 
     function focusFirst(container) {
       if (!container) return;
-      const el = container.querySelector("input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])");
+      const el = container.querySelector(".form-gate, input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])");
       if (el) setTimeout(() => el.focus(), 50);
     }
 
@@ -667,6 +799,7 @@
       updatePane.classList.toggle("hidden", type !== "update");
       deletePane.classList.toggle("hidden", type !== "delete");
       if (type === "create") {
+        createFields.querySelectorAll("input[data-role='create'], select[data-role='create']").forEach((el) => (el.value = ""));
         setStatus("Режим: добавление записи.");
         focusFirst(createPane);
       } else if (type === "update") {
@@ -832,10 +965,18 @@
       filtersBox.innerHTML = "";
       columns.forEach((col) => {
         const box = document.createElement("div");
-        box.className = "row";
+        box.className = "crud-field";
+        const opts = columnOptionsMap[col.column_name];
+        const cid = safeId(col.column_name);
+        const listId = opts && opts.length > 0 ? `filter-${cid}-datalist` : "";
+        const listAttr = listId ? ` list="${listId}"` : "";
+        const datalistHtml = listId
+          ? `<datalist id="${listId}">${opts.map((o) => `<option value="${escapeHtml(String(o.value))}">${escapeHtml(o.label)}</option>`).join("")}</datalist>`
+          : "";
         box.innerHTML = `
-          <label>${col.column_name}</label>
-          <input data-col="${col.column_name}" placeholder="значение или диапазон: 10..50" />
+          <label>${escapeHtml(col.column_name)}</label>
+          <input data-col="${escapeHtml(col.column_name)}" placeholder=""${listAttr} autocomplete="off" />
+          ${datalistHtml}
         `;
         filtersBox.appendChild(box);
       });
@@ -859,50 +1000,83 @@
       return (s || "").replace(/[^a-zA-Z0-9_-]/g, "_");
     }
 
-    function renderCrudFields(columns, primaryKeys) {
-      const createHtml = columns.map((col) => {
-        const cid = safeId(col.column_name);
-        return `
-        <div class="crud-field">
-          <label for="create-${cid}">${escapeHtml(col.column_name)}</label>
-          <input
-            id="create-${cid}"
-            data-role="create"
-            data-col="${escapeHtml(col.column_name)}"
-            placeholder="${escapeHtml(createInputPlaceholder(col))}"
-          />
-        </div>
-      `;
-      }).join("");
+    function inputTypeFromDataType(col) {
+      const dt = (col.data_type || "").toLowerCase();
+      if (/^(integer|bigint|smallint|numeric|real|double precision|serial|bigserial)$/.test(dt)) return "number";
+      if (/^date$/.test(dt)) return "date";
+      if (/^timestamp/.test(dt)) return "datetime-local";
+      if (/^time/.test(dt)) return "time";
+      if (/^boolean/.test(dt)) return "text";
+      return "text";
+    }
 
-      const updateHtml = columns.map((col) => {
-        const cid = safeId(col.column_name);
+    function fieldControlHtml(col, role, extraAttrs = "") {
+      const cid = safeId(col.column_name);
+      const opts = columnOptionsMap[col.column_name];
+      const emptyOpt = col.is_nullable !== "NO" ? '<option value="">—</option>' : "";
+      const ph = role === "create" ? createInputPlaceholder(col) : inputPlaceholder(col);
+
+      if (role === "create" || role === "update") {
+        const inputType = inputTypeFromDataType(col);
+        const listId = opts && opts.length > 0 ? `${role}-${cid}-datalist` : "";
+        const listAttr = listId ? ` list="${listId}"` : "";
+        const datalistHtml = listId
+          ? `<datalist id="${listId}">${opts.map((o) => `<option value="${escapeHtml(String(o.value))}">${escapeHtml(o.label)}</option>`).join("")}</datalist>`
+          : "";
         return `
-        <div class="crud-field">
-          <label for="update-${cid}">${escapeHtml(col.column_name)}</label>
-          <input
-            id="update-${cid}"
-            data-role="update"
-            data-col="${escapeHtml(col.column_name)}"
-            data-pk="${primaryKeys.includes(col.column_name) ? "1" : "0"}"
-            placeholder="${escapeHtml(inputPlaceholder(col))}"
-          />
-        </div>
+          <input id="${role}-${cid}" type="${inputType}" data-role="${role}" data-col="${escapeHtml(col.column_name)}" placeholder="${escapeHtml(ph)}"${listAttr} ${extraAttrs} autocomplete="off" />
+          ${datalistHtml}
+        `;
+      }
+
+      if (opts && opts.length > 0) {
+        return `
+          <select id="${role}-${cid}" data-role="${role}" data-col="${escapeHtml(col.column_name)}" ${extraAttrs}>
+            ${emptyOpt}
+            ${opts.map((o) => `<option value="${escapeHtml(String(o.value))}">${escapeHtml(o.label)}</option>`).join("")}
+          </select>
+        `;
+      }
+      return `
+        <input id="${role}-${cid}" type="${inputTypeFromDataType(col)}" data-role="${role}" data-col="${escapeHtml(col.column_name)}" placeholder="${escapeHtml(ph)}" ${extraAttrs} />
       `;
-      }).join("");
+    }
+
+    function renderCrudFields(columns, primaryKeys) {
+      const createHtml = columns.map((col) => `
+        <div class="crud-field">
+          <label for="create-${safeId(col.column_name)}">${escapeHtml(col.column_name)}</label>
+          ${fieldControlHtml(col, "create")}
+        </div>
+      `).join("");
+
+      const updateHtml = columns.map((col) => `
+        <div class="crud-field">
+          <label for="update-${safeId(col.column_name)}">${escapeHtml(col.column_name)}</label>
+          ${fieldControlHtml(col, "update", `data-pk="${primaryKeys.includes(col.column_name) ? "1" : "0"}"`)}
+        </div>
+      `).join("");
 
       const deleteHtml = primaryKeys.length
         ? primaryKeys.map((pk) => {
+            const col = columns.find((c) => c.column_name === pk);
+            const opts = col ? columnOptionsMap[pk] : null;
             const cid = safeId(pk);
+            let control;
+            if (opts && opts.length > 0) {
+              control = `
+                <select id="delete-${cid}" data-role="delete" data-col="${escapeHtml(pk)}">
+                  <option value="">—</option>
+                  ${opts.map((o) => `<option value="${escapeHtml(String(o.value))}">${escapeHtml(o.label)}</option>`).join("")}
+                </select>
+              `;
+            } else {
+              control = `<input id="delete-${cid}" data-role="delete" data-col="${escapeHtml(pk)}" placeholder="PK: ${escapeHtml(pk)}" />`;
+            }
             return `
             <div class="crud-field">
               <label for="delete-${cid}">${escapeHtml(pk)}</label>
-              <input
-                id="delete-${cid}"
-                data-role="delete"
-                data-col="${escapeHtml(pk)}"
-                placeholder="PK: ${escapeHtml(pk)}"
-              />
+              ${control}
             </div>
           `;
           }).join("")
@@ -926,27 +1100,27 @@
     function collectFieldsByRole(role, { onlyPk = false, excludePk = false } = {}) {
       const container = role === "create" ? createFields : role === "update" ? updateFields : deleteFields;
       const result = {};
-      container.querySelectorAll(`input[data-role="${role}"][data-col]`).forEach((input) => {
-        const col = input.dataset.col;
-        const isPk = input.dataset.pk === "1" || currentPrimaryKeys.includes(col);
+      container.querySelectorAll(`input[data-role="${role}"][data-col], select[data-role="${role}"][data-col]`).forEach((el) => {
+        const col = el.dataset.col;
+        const isPk = el.dataset.pk === "1" || currentPrimaryKeys.includes(col);
         if (onlyPk && !isPk) return;
         if (excludePk && isPk) return;
-        const parsed = parseTypedValue(input.value);
+        const raw = el.value;
+        const parsed = el.tagName === "SELECT" && raw === "" ? undefined : parseTypedValue(raw);
         if (parsed !== undefined) result[col] = parsed;
       });
       return result;
     }
 
     function preloadRowForms(row) {
-      updateFields.querySelectorAll('input[data-role="update"][data-col]').forEach((input) => {
-        const col = input.dataset.col;
-        const val = row[col];
-        input.value = val === null || val === undefined ? "" : String(val);
+      const setVal = (el, val) => {
+        el.value = val === null || val === undefined ? "" : String(val);
+      };
+      updateFields.querySelectorAll('input[data-role="update"][data-col], select[data-role="update"][data-col]').forEach((el) => {
+        setVal(el, row[el.dataset.col]);
       });
-      deleteFields.querySelectorAll('input[data-role="delete"][data-col]').forEach((input) => {
-        const col = input.dataset.col;
-        const val = row[col];
-        input.value = val === null || val === undefined ? "" : String(val);
+      deleteFields.querySelectorAll('input[data-role="delete"][data-col], select[data-role="delete"][data-col]').forEach((el) => {
+        setVal(el, row[el.dataset.col]);
       });
       selectedPk = extractPk(row);
       renderTable(lastRows);
@@ -957,10 +1131,25 @@
 
     async function loadTables() {
       const data = await apiFetch("/api/tables");
-      tableSelect.innerHTML = data.tables.map((t) => `<option value="${t}">${t}</option>`).join("");
-      if (data.tables.length === 0) {
-        throw new Error("В схеме не найдено таблиц.");
+      const tables = data.tables || [];
+      tableSelect.innerHTML = tables.map((t) => `<option value="${t}">${t}</option>`).join("");
+      if (menuTablesList) {
+        menuTablesList.innerHTML = tables.map((t) =>
+          `<button class="menu-dropdown-item menu-tables-item" type="button" data-table="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+        ).join("");
+        menuTablesList.querySelectorAll(".menu-tables-item").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            const tbl = btn.dataset.table;
+            if (tbl) {
+              tableSelect.value = tbl;
+              closeAllMenus();
+              loadColumns().then(() => loadRows()).catch((err) => setStatus(err.message, true));
+            }
+          });
+        });
       }
+      if (tables.length === 0) throw new Error("В схеме не найдено таблиц.");
       await loadColumns();
     }
 
@@ -970,6 +1159,22 @@
       const data = await apiFetch(`/api/tables/${table}/columns`);
       currentColumns = data.columns || [];
       currentPrimaryKeys = data.primary_keys || [];
+      columnOptionsMap = {};
+      await Promise.all(
+        currentColumns.map(async (col) => {
+          try {
+            let url = `/api/tables/${table}/columns/${col.column_name}/options`;
+            if (col.fk_referenced_table) {
+              url += `?referenced_table=${col.fk_referenced_table}&referenced_column=${col.fk_referenced_column || ""}`;
+            }
+            const opts = await apiFetch(url);
+            const list = opts.options || [];
+            if (list.length > 0 && list.length <= 200) columnOptionsMap[col.column_name] = list;
+          } catch {
+            columnOptionsMap[col.column_name] = [];
+          }
+        })
+      );
       renderFilterInputs(currentColumns);
       renderCrudFields(currentColumns, currentPrimaryKeys);
     }
@@ -979,8 +1184,8 @@
       params.set("limit", limitInput.value || "100");
       params.set("offset", offsetInput.value || "0");
 
-      filtersBox.querySelectorAll("input[data-col]").forEach((el) => {
-        const val = el.value.trim();
+      filtersBox.querySelectorAll("input[data-col], select[data-col]").forEach((el) => {
+        const val = (el.value || "").trim();
         if (val) params.set(el.dataset.col, val);
       });
       return params.toString();
@@ -1290,7 +1495,7 @@
     });
 
     document.getElementById("clearFiltersBtn").addEventListener("click", async () => {
-      filtersBox.querySelectorAll("input[data-col]").forEach((el) => (el.value = ""));
+      filtersBox.querySelectorAll("input[data-col], select[data-col]").forEach((el) => (el.value = ""));
       try {
         await loadRows();
         setStatus("Фильтры очищены.");
@@ -1299,15 +1504,20 @@
       }
     });
 
+    const expandablePanels = document.getElementById("expandablePanels");
+
     document.getElementById("openCreateBtn").addEventListener("click", () => {
+      if (expandablePanels) expandablePanels.classList.remove("hidden");
       openCrudPane("create");
     });
 
     document.getElementById("openUpdateBtn").addEventListener("click", () => {
+      if (expandablePanels) expandablePanels.classList.remove("hidden");
       openCrudPane("update");
     });
 
     document.getElementById("openDeleteBtn").addEventListener("click", () => {
+      if (expandablePanels) expandablePanels.classList.remove("hidden");
       openCrudPane("delete");
     });
 
@@ -1403,71 +1613,175 @@
       });
     });
 
-    // === CUA: меню (F10) ===
+    // === Меню File, Tables, Operations (как University DB Admin) ===
     const menuBar = document.getElementById("menuBar");
     const menuFile = document.getElementById("menuFile");
     const menuFileDropdown = document.getElementById("menuFileDropdown");
     const menuExit = document.getElementById("menuExit");
+    const menuTables = document.getElementById("menuTables");
+    const menuTablesDropdown = document.getElementById("menuTablesDropdown");
+    const menuTablesList = document.getElementById("menuTablesList");
+    const menuOperations = document.getElementById("menuOperations");
+    const menuOperationsDropdown = document.getElementById("menuOperationsDropdown");
 
-    function closeMenu() {
-      menuFileDropdown.classList.add("hidden");
-      menuFile.setAttribute("aria-expanded", "false");
-      menuFile.classList.remove("focused");
-      menuExit.classList.remove("focused");
+    function closeAllMenus() {
+      [menuFileDropdown, menuTablesDropdown, menuOperationsDropdown].forEach((d) => d?.classList.add("hidden"));
+      [menuFile, menuTables, menuOperations].forEach((m) => m?.classList.remove("focused"));
     }
 
-    function openFileMenu() {
-      menuFileDropdown.classList.remove("hidden");
-      menuFile.setAttribute("aria-expanded", "true");
-      menuFile.classList.add("focused");
-      menuExit.classList.remove("focused");
-      menuExit.focus();
+    function openMenu(btn, dropdown, focusFirst) {
+      closeAllMenus();
+      dropdown?.classList.remove("hidden");
+      btn?.classList.add("focused");
+      if (focusFirst) {
+        const first = dropdown?.querySelector(".menu-dropdown-item, .menu-tables-item");
+        if (first) first.focus();
+      }
+    }
+
+    function toggleMenu(btn, dropdown) {
+      if (dropdown?.classList.contains("hidden")) {
+        openMenu(btn, dropdown, true);
+      } else {
+        closeAllMenus();
+      }
     }
 
     menuFile.addEventListener("click", (e) => {
       e.preventDefault();
-      if (menuFileDropdown.classList.contains("hidden")) {
-        openFileMenu();
-      } else {
-        closeMenu();
-      }
+      toggleMenu(menuFile, menuFileDropdown);
+      if (!menuFileDropdown.classList.contains("hidden")) menuExit.focus();
     });
 
     menuExit.addEventListener("click", async (e) => {
       e.preventDefault();
-      closeMenu();
+      closeAllMenus();
       try { await logout(); } catch (err) { setAuthStatus(err.message, true); }
     });
 
-    menuFile.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
-        e.preventDefault();
-        if (menuFileDropdown.classList.contains("hidden")) {
-          openFileMenu();
-        } else {
-          menuExit.focus();
-        }
+    menuTables.addEventListener("click", (e) => {
+      e.preventDefault();
+      toggleMenu(menuTables, menuTablesDropdown);
+      if (!menuTablesDropdown.classList.contains("hidden")) {
+        const first = menuTablesList?.querySelector(".menu-tables-item");
+        if (first) first.focus();
       }
     });
 
-    menuExit.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        menuExit.click();
-      }
-      if (e.key === "Escape" || e.key === "ArrowUp") {
-        e.preventDefault();
-        closeMenu();
-        menuFile.focus();
+    menuOperations.addEventListener("click", (e) => {
+      e.preventDefault();
+      toggleMenu(menuOperations, menuOperationsDropdown);
+      if (!menuOperationsDropdown.classList.contains("hidden")) {
+        document.getElementById("menuOpView")?.focus();
       }
     });
+
+    document.getElementById("menuOpView")?.addEventListener("click", async (e) => {
+      e.preventDefault();
+      closeAllMenus();
+      try { await loadRows(); setStatus("Строки загружены."); } catch (err) { setStatus(err.message, true); }
+    });
+    document.getElementById("menuOpAdd")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      closeAllMenus();
+      if (expandablePanels) expandablePanels.classList.remove("hidden");
+      openCrudPane("create");
+    });
+    document.getElementById("menuOpUpdate")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      closeAllMenus();
+      if (expandablePanels) expandablePanels.classList.remove("hidden");
+      openCrudPane("update");
+    });
+    document.getElementById("menuOpDelete")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      closeAllMenus();
+      if (expandablePanels) expandablePanels.classList.remove("hidden");
+      openCrudPane("delete");
+    });
+    document.getElementById("menuOpQueries")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      closeAllMenus();
+      if (expandablePanels) expandablePanels.classList.remove("hidden");
+      setActiveCollapse("specialBody");
+      document.getElementById("specialBody")?.classList.remove("hidden");
+    });
+    document.getElementById("menuOpSaveQuery")?.addEventListener("click", async (e) => {
+      e.preventDefault();
+      closeAllMenus();
+      try { await exportResult(); } catch (err) { setStatus(err.message, true); }
+    });
+    document.getElementById("menuOpBackup")?.addEventListener("click", async (e) => {
+      e.preventDefault();
+      closeAllMenus();
+      try {
+        if (currentRole === "superuser") await backupDb();
+        else await backupTable();
+      } catch (err) { setStatus(err.message, true); }
+    });
+
+    function setupMenuKeyboard(dropdown, parentBtn, getItems) {
+      if (!dropdown) return;
+      dropdown.addEventListener("keydown", (e) => {
+        const items = getItems();
+        const active = document.activeElement;
+        const idx = items.indexOf(active);
+        if (idx === -1) return;
+
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          active.click();
+          return;
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeAllMenus();
+          parentBtn?.focus();
+          return;
+        }
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          const next = items[(idx + 1) % items.length];
+          next?.focus();
+          return;
+        }
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (idx === 0) {
+            closeAllMenus();
+            parentBtn?.focus();
+          } else {
+            items[idx - 1]?.focus();
+          }
+          return;
+        }
+      }, true);
+    }
+
+    setupMenuKeyboard(menuFileDropdown, menuFile, () =>
+      Array.from(menuFileDropdown?.querySelectorAll(".menu-dropdown-item") || [])
+    );
+    setupMenuKeyboard(menuOperationsDropdown, menuOperations, () =>
+      Array.from(menuOperationsDropdown?.querySelectorAll(".menu-dropdown-item") || [])
+    );
+    setupMenuKeyboard(menuTablesDropdown, menuTables, () =>
+      Array.from(menuTablesList?.querySelectorAll(".menu-tables-item") || [])
+    );
 
     document.addEventListener("click", (e) => {
-      if (!menuBar.contains(e.target)) closeMenu();
+      if (!menuBar?.contains(e.target)) closeAllMenus();
     });
 
     // === CUA: Ctrl+Shift или Alt+буква (e.code не зависит от раскладки) ===
-    const hotkeyMap = { KeyA: "openCreateBtn", KeyV: "loadRowsBtn", KeyD: "openDeleteBtn", KeyU: "openUpdateBtn", KeyQ: "runSpecialBtn", KeyS: "exportBtn", KeyE: "logoutBtn" };
+    const hotkeyActions = {
+      KeyA: () => { if (expandablePanels) expandablePanels.classList.remove("hidden"); openCrudPane("create"); },
+      KeyV: () => loadRows().then(() => setStatus("Строки загружены.")).catch((err) => setStatus(err.message, true)),
+      KeyD: () => { if (expandablePanels) expandablePanels.classList.remove("hidden"); openCrudPane("delete"); },
+      KeyU: () => { if (expandablePanels) expandablePanels.classList.remove("hidden"); openCrudPane("update"); },
+      KeyQ: () => runSpecialQuery().then(() => setStatus("Спецзапрос выполнен.")).catch((err) => setStatus(err.message, true)),
+      KeyS: () => exportResult().catch((err) => setStatus(err.message, true)),
+      KeyE: () => logout().catch((err) => setAuthStatus(err.message, true)),
+    };
     document.addEventListener("keydown", (e) => {
       if (!currentRole) return;
       const useCtrlShift = e.ctrlKey && e.shiftKey;
@@ -1477,19 +1791,27 @@
       if (e.code === "KeyT" && useAlt) {
         e.preventDefault();
         e.stopPropagation();
-        tableSelect.focus();
-        if (typeof tableSelect.showPicker === "function") tableSelect.showPicker();
+        menuTables?.click();
+        return;
+      }
+      if (e.code === "KeyO" && useAlt) {
+        e.preventDefault();
+        e.stopPropagation();
+        menuOperations?.click();
         return;
       }
 
-      let target = hotkeyMap[e.code];
-      if (e.code === "KeyB") target = currentRole === "superuser" ? "backupDbBtn" : "backupTableBtn";
-      if (!target) return;
+      let action;
+      if (e.code === "KeyB") {
+        action = () => (currentRole === "superuser" ? backupDb() : backupTable()).catch((err) => setStatus(err.message, true));
+      } else {
+        action = hotkeyActions[e.code];
+      }
+      if (!action) return;
 
       e.preventDefault();
       e.stopPropagation();
-      const btn = target === "logoutBtn" ? logoutBtn : document.getElementById(target);
-      btn?.click();
+      action();
     }, true);
 
     // === F10, Escape, прочие клавиши ===
@@ -1505,27 +1827,62 @@
         if (!isNav) return;
       }
 
-      if (e.key === "Escape" && !menuFileDropdown.classList.contains("hidden")) {
-        e.preventDefault();
-        closeMenu();
-        return;
+      if (e.key === "Escape") {
+        const anyOpen = !menuFileDropdown?.classList.contains("hidden") || !menuTablesDropdown?.classList.contains("hidden") || !menuOperationsDropdown?.classList.contains("hidden");
+        if (anyOpen) {
+          e.preventDefault();
+          closeAllMenus();
+          return;
+        }
       }
 
       if (e.key === "F10") {
         e.preventDefault();
-        if (menuFileDropdown.classList.contains("hidden")) {
-          openFileMenu();
+        if (menuFileDropdown.classList.contains("hidden") && menuTablesDropdown.classList.contains("hidden") && menuOperationsDropdown.classList.contains("hidden")) {
+          openMenu(menuFile, menuFileDropdown, true);
+          menuExit?.focus();
         } else {
-          closeMenu();
+          closeAllMenus();
         }
         return;
       }
     });
 
+    // === Вложенные формы: Enter дважды для входа; основная форма — Enter один раз для перемещения ===
+    let nestedFormEnterTarget = null;
+    let nestedFormEnterTime = 0;
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const active = document.activeElement;
+
+      if (active?.classList.contains("form-gate")) {
+        e.preventDefault();
+        e.stopPropagation();
+        const now = Date.now();
+        if (nestedFormEnterTarget === active && now - nestedFormEnterTime < 1500) {
+          nestedFormEnterTarget = null;
+          const pane = active.closest(".crud-pane");
+          const body = active.closest(".collapse-body");
+          const fields = pane?.querySelector(".crud-fields") || body?.querySelector("#filtersBox");
+          if (fields) {
+            const first = fields.querySelector("input:not([disabled]), select:not([disabled]), textarea:not([disabled])");
+            if (first) first.focus();
+            else focusFirst(fields.parentElement);
+          }
+        } else {
+          nestedFormEnterTarget = active;
+          nestedFormEnterTime = now;
+          setStatus("Нажмите Enter ещё раз для входа в форму");
+        }
+      }
+    }, true);
+
     // === CUA: Enter = OK, Escape = Cancel в диалогах ===
     function setupDialogKeyboard(container, okBtn, cancelAction) {
       if (!container) return;
       container.addEventListener("keydown", (e) => {
+        if (e.target?.classList.contains("form-gate")) return;
         if (e.key === "Escape") {
           e.preventDefault();
           e.stopPropagation();
@@ -1558,7 +1915,7 @@
     let panelIndex = 0;
 
     function getVisiblePanels() {
-      return Array.from(document.querySelectorAll(".card[data-panel]")).filter(
+      return Array.from(document.querySelectorAll(".card[data-panel], .toolbar[data-panel], .filter-bar[data-panel]")).filter(
         (p) => !p.classList.contains("hidden") && p.offsetParent !== null
       );
     }
@@ -1623,7 +1980,8 @@
 
     document.addEventListener("keydown", (e) => {
       if (!currentRole) return;
-      if (!menuFileDropdown.classList.contains("hidden")) return;
+      const menuOpen = !menuFileDropdown?.classList.contains("hidden") || !menuTablesDropdown?.classList.contains("hidden") || !menuOperationsDropdown?.classList.contains("hidden");
+      if (menuOpen) return;
 
       if (panelMode) {
         if (e.key === "ArrowDown" || e.key === "ArrowRight") {
@@ -1647,9 +2005,23 @@
         }
       }
 
+      if (!panelMode && e.key === "Enter") {
+        const active = document.activeElement;
+        const filtersBodyEl = document.getElementById("filtersBody");
+        if (filtersBodyEl?.contains(active) && (active.tagName === "INPUT" || active.tagName === "SELECT") && active.tagName !== "BUTTON") {
+          e.preventDefault();
+          document.getElementById("applyFiltersBtn")?.click();
+          return;
+        }
+      }
+
       if (!panelMode && e.key === "Escape") {
         const crudOpen = !createPane.classList.contains("hidden") || !updatePane.classList.contains("hidden") || !deletePane.classList.contains("hidden");
-        if (crudOpen) return;
+        if (crudOpen) {
+          closeCrudPanes();
+          e.preventDefault();
+          return;
+        }
         e.preventDefault();
         exitToPanel();
         return;
@@ -1659,11 +2031,22 @@
         const active = document.activeElement;
         if (active && active.tagName === "TR") return;
 
+        const filtersBodyEl = document.getElementById("filtersBody");
+        const formContainers = [createPane, updatePane, deletePane, filtersBox, filtersBodyEl, crudBody, document.getElementById("specialBody"), document.getElementById("sqlBody")].filter(Boolean);
+        const inForm = formContainers.some((c) => c?.contains(active));
+        const isVerticalArrow = e.key === "ArrowDown" || e.key === "ArrowUp";
+        const skipForSelectVertical = active?.tagName === "SELECT" && (e.key === "ArrowUp" || e.key === "ArrowDown");
+        const skipForInputHorizontal = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA") && (e.key === "ArrowLeft" || e.key === "ArrowRight");
+        if (skipForSelectVertical || skipForInputHorizontal) return;
+        if (inForm && !isVerticalArrow && active?.tagName === "TEXTAREA") return;
+
         const panels = getVisiblePanels();
         const panel = panels[panelIndex];
-        if (!panel || !panel.contains(active)) return;
+        const container = inForm ? formContainers.find((c) => c?.contains(active)) : panel;
+        if (!container || !container.contains(active)) return;
 
-        const els = Array.from(panel.querySelectorAll(
+        const els = Array.from(container.querySelectorAll(
+          ".form-gate, " +
           "button:not(.hidden):not([disabled]):not([tabindex='-1']), " +
           "input:not([disabled]):not([type=hidden]):not([tabindex='-1']), " +
           "select:not([disabled]):not([tabindex='-1']), " +
@@ -1675,11 +2058,9 @@
         const idx = els.indexOf(active);
         if (idx === -1) return;
 
-        e.preventDefault();
         const forward = e.key === "ArrowDown" || e.key === "ArrowRight";
-        const next = forward
-          ? els[(idx + 1) % els.length]
-          : els[(idx - 1 + els.length) % els.length];
+        const next = forward ? els[(idx + 1) % els.length] : els[(idx - 1 + els.length) % els.length];
+        e.preventDefault();
         next.focus();
       }
     }, true);
@@ -1697,14 +2078,14 @@
       if (!el.tabIndex || el.tabIndex < 0) el.setAttribute("tabindex", "0");
     });
 
-    document.querySelectorAll("select, input[type=number]").forEach((el) => {
+    document.querySelectorAll("input[type=number]").forEach((el) => {
       el.addEventListener("keydown", (e) => {
         const isArrow = e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowRight";
         if (isArrow) e.preventDefault();
       });
     });
 
-    document.querySelectorAll(".card[data-panel]").forEach((panel) => {
+    document.querySelectorAll(".card[data-panel], .toolbar[data-panel], .filter-bar[data-panel]").forEach((panel) => {
       panel.addEventListener("click", () => {
         if (panelMode) {
           const panels = getVisiblePanels();
@@ -1730,7 +2111,7 @@
         await loadRows();
         await loadSpecialQueries();
         setResultView("table");
-        setActiveCollapse(null);
+        setActiveCollapse("filtersBody");
         panelMode = true;
         panelIndex = 0;
         highlightPanel(panelIndex);
