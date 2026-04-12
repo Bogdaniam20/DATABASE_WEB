@@ -1,0 +1,42 @@
+{
+  "format": "bdb-staging",
+  "version": 1,
+  "schema": "carshop",
+  "table": "deal",
+  "pk_columns": [
+    "id"
+  ],
+  "columns": [
+    "id",
+    "date_deal",
+    "discount",
+    "sum_deal",
+    "payment_id"
+  ],
+  "rows": [
+    {
+      "key_b64": "MQ==",
+      "value_b64": "eyJkYXRlX2RlYWwiOiAiMjAyMC0wMS0wMSIsICJkaXNjb3VudCI6IDUuMCwgImlkIjogMSwgInBheW1lbnRfaWQiOiAxMCwgInN1bV9kZWFsIjogNTcwMDAwLjB9"
+    },
+    {
+      "key_b64": "Mw==",
+      "value_b64": "eyJkYXRlX2RlYWwiOiAiMjAyMi0wNy0wNCIsICJkaXNjb3VudCI6IDIuMCwgImlkIjogMywgInBheW1lbnRfaWQiOiA4LCAic3VtX2RlYWwiOiAyOTAwMDAuMH0="
+    },
+    {
+      "key_b64": "NA==",
+      "value_b64": "eyJkYXRlX2RlYWwiOiAiMjAyMy0xMC0zMSIsICJkaXNjb3VudCI6IDAuMCwgImlkIjogNCwgInBheW1lbnRfaWQiOiA3LCAic3VtX2RlYWwiOiAzNDAwMDAuMH0="
+    },
+    {
+      "key_b64": "NQ==",
+      "value_b64": "eyJkYXRlX2RlYWwiOiAiMjAyNC0wMi0xNCIsICJkaXNjb3VudCI6IDUuMCwgImlkIjogNSwgInBheW1lbnRfaWQiOiA2LCAic3VtX2RlYWwiOiA0MDAwMDAuMH0="
+    },
+    {
+      "key_b64": "Ng==",
+      "value_b64": "eyJkYXRlX2RlYWwiOiAiMjAyNS0wNi0wMSIsICJkaXNjb3VudCI6IDUuMCwgImlkIjogNiwgInBheW1lbnRfaWQiOiA1LCAic3VtX2RlYWwiOiA0NTAwMDAuMH0="
+    },
+    {
+      "key_b64": "Mg==",
+      "value_b64": "eyJkYXRlX2RlYWwiOiAiMjAyMS0wMy0xNSIsICJkaXNjb3VudCI6IDIuMCwgImlkIjogMiwgInBheW1lbnRfaWQiOiA5LCAic3VtX2RlYWwiOiAzMTAwMDAuMH0="
+    }
+  ]
+}

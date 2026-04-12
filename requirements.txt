@@ -3,3 +3,4 @@ uvicorn[standard]
 psycopg2-binary
 openpyxl
 pydantic-settings
+# Конвертер scripts/pg_to_berkeleydb.py: pip install berkeleydb (нужен Oracle Berkeley DB с db.h; на Windows часто WSL или сборка вручную)

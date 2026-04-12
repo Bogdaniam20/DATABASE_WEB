@@ -1,0 +1,41 @@
+{
+  "format": "bdb-staging",
+  "version": 1,
+  "schema": "carshop",
+  "table": "payment",
+  "pk_columns": [
+    "id"
+  ],
+  "columns": [
+    "id",
+    "type_pay",
+    "currency",
+    "date_payment"
+  ],
+  "rows": [
+    {
+      "key_b64": "NQ==",
+      "value_b64": "eyJjdXJyZW5jeSI6ICJCWU4iLCAiZGF0ZV9wYXltZW50IjogIjIwMjUtMDYtMDEiLCAiaWQiOiA1LCAidHlwZV9wYXkiOiAi0L3QsNC70LjRh9C90YvQtSJ9"
+    },
+    {
+      "key_b64": "Nw==",
+      "value_b64": "eyJjdXJyZW5jeSI6ICJCWU4iLCAiZGF0ZV9wYXltZW50IjogIjIwMjMtMTAtMzEiLCAiaWQiOiA3LCAidHlwZV9wYXkiOiAi0LrQsNGA0YLQsCJ9"
+    },
+    {
+      "key_b64": "OA==",
+      "value_b64": "eyJjdXJyZW5jeSI6ICJCWU4iLCAiZGF0ZV9wYXltZW50IjogIjIwMjItMDctMDQiLCAiaWQiOiA4LCAidHlwZV9wYXkiOiAi0L3QsNC70LjRh9C90YvQtSJ9"
+    },
+    {
+      "key_b64": "OQ==",
+      "value_b64": "eyJjdXJyZW5jeSI6ICJCWU4iLCAiZGF0ZV9wYXltZW50IjogIjIwMjEtMDMtMTUiLCAiaWQiOiA5LCAidHlwZV9wYXkiOiAi0LrQsNGA0YLQsCJ9"
+    },
+    {
+      "key_b64": "MTA=",
+      "value_b64": "eyJjdXJyZW5jeSI6ICJCWU4iLCAiZGF0ZV9wYXltZW50IjogIjIwMjAtMDEtMDEiLCAiaWQiOiAxMCwgInR5cGVfcGF5IjogItC60LDRgNGC0LAifQ=="
+    },
+    {
+      "key_b64": "Ng==",
+      "value_b64": "eyJjdXJyZW5jeSI6ICJCWU4iLCAiZGF0ZV9wYXltZW50IjogIjIwMjQtMDItMTQiLCAiaWQiOiA2LCAidHlwZV9wYXkiOiAi0L3QsNC70LjRh9C90YvQtSJ9"
+    }
+  ]
+}

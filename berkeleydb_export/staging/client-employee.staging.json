@@ -1,0 +1,40 @@
+{
+  "format": "bdb-staging",
+  "version": 1,
+  "schema": "carshop",
+  "table": "client-employee",
+  "pk_columns": [
+    "client_id",
+    "employee_id"
+  ],
+  "columns": [
+    "client_id",
+    "employee_id"
+  ],
+  "rows": [
+    {
+      "key_b64": "WzUsNV0=",
+      "value_b64": "eyJjbGllbnRfaWQiOiA1LCAiZW1wbG95ZWVfaWQiOiA1fQ=="
+    },
+    {
+      "key_b64": "WzYsNl0=",
+      "value_b64": "eyJjbGllbnRfaWQiOiA2LCAiZW1wbG95ZWVfaWQiOiA2fQ=="
+    },
+    {
+      "key_b64": "WzcsN10=",
+      "value_b64": "eyJjbGllbnRfaWQiOiA3LCAiZW1wbG95ZWVfaWQiOiA3fQ=="
+    },
+    {
+      "key_b64": "WzgsOF0=",
+      "value_b64": "eyJjbGllbnRfaWQiOiA4LCAiZW1wbG95ZWVfaWQiOiA4fQ=="
+    },
+    {
+      "key_b64": "WzksOV0=",
+      "value_b64": "eyJjbGllbnRfaWQiOiA5LCAiZW1wbG95ZWVfaWQiOiA5fQ=="
+    },
+    {
+      "key_b64": "WzEwLDEwXQ==",
+      "value_b64": "eyJjbGllbnRfaWQiOiAxMCwgImVtcGxveWVlX2lkIjogMTB9"
+    }
+  ]
+}

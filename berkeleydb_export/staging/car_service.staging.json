@@ -1,0 +1,57 @@
+{
+  "format": "bdb-staging",
+  "version": 1,
+  "schema": "carshop",
+  "table": "car_service",
+  "pk_columns": [
+    "id"
+  ],
+  "columns": [
+    "id",
+    "recording_date",
+    "recording_time",
+    "sum_repair"
+  ],
+  "rows": [
+    {
+      "key_b64": "MQ==",
+      "value_b64": "eyJpZCI6IDEsICJyZWNvcmRpbmdfZGF0ZSI6ICIyMDI1LTA5LTAxIiwgInJlY29yZGluZ190aW1lIjogIjEwOjM0OjAwIiwgInN1bV9yZXBhaXIiOiAxMTAwLjB9"
+    },
+    {
+      "key_b64": "Mg==",
+      "value_b64": "eyJpZCI6IDIsICJyZWNvcmRpbmdfZGF0ZSI6ICIyMDIzLTExLTAxIiwgInJlY29yZGluZ190aW1lIjogIjExOjEwOjAwIiwgInN1bV9yZXBhaXIiOiAxNTAwLjB9"
+    },
+    {
+      "key_b64": "Mw==",
+      "value_b64": "eyJpZCI6IDMsICJyZWNvcmRpbmdfZGF0ZSI6ICIyMDIzLTEyLTMxIiwgInJlY29yZGluZ190aW1lIjogIjEwOjEwOjAwIiwgInN1bV9yZXBhaXIiOiAxMDAwLjB9"
+    },
+    {
+      "key_b64": "NA==",
+      "value_b64": "eyJpZCI6IDQsICJyZWNvcmRpbmdfZGF0ZSI6ICIyMDIzLTEwLTMxIiwgInJlY29yZGluZ190aW1lIjogIjA5OjEwOjAwIiwgInN1bV9yZXBhaXIiOiAxMjAwLjB9"
+    },
+    {
+      "key_b64": "NQ==",
+      "value_b64": "eyJpZCI6IDUsICJyZWNvcmRpbmdfZGF0ZSI6ICIyMDIyLTA2LTAxIiwgInJlY29yZGluZ190aW1lIjogIjE2OjEwOjAwIiwgInN1bV9yZXBhaXIiOiAyMjAuMH0="
+    },
+    {
+      "key_b64": "Ng==",
+      "value_b64": "eyJpZCI6IDYsICJyZWNvcmRpbmdfZGF0ZSI6ICIyMDI1LTEyLTI1IiwgInJlY29yZGluZ190aW1lIjogIjE0OjI0OjAwIiwgInN1bV9yZXBhaXIiOiAyMzAuMH0="
+    },
+    {
+      "key_b64": "Nw==",
+      "value_b64": "eyJpZCI6IDcsICJyZWNvcmRpbmdfZGF0ZSI6ICIyMDIzLTA0LTMwIiwgInJlY29yZGluZ190aW1lIjogIjE0OjEwOjAwIiwgInN1bV9yZXBhaXIiOiAxMDAuMH0="
+    },
+    {
+      "key_b64": "OQ==",
+      "value_b64": "eyJpZCI6IDksICJyZWNvcmRpbmdfZGF0ZSI6ICIyMDIxLTAzLTE1IiwgInJlY29yZGluZ190aW1lIjogIjEyOjEyOjAwIiwgInN1bV9yZXBhaXIiOiAzMDAuMH0="
+    },
+    {
+      "key_b64": "OA==",
+      "value_b64": "eyJpZCI6IDgsICJyZWNvcmRpbmdfZGF0ZSI6ICIyMDI1LTA2LTAxIiwgInJlY29yZGluZ190aW1lIjogIjEyOjIwOjAwIiwgInN1bV9yZXBhaXIiOiAyMzUuMH0="
+    },
+    {
+      "key_b64": "MTA=",
+      "value_b64": "eyJpZCI6IDEwLCAicmVjb3JkaW5nX2RhdGUiOiAiMjAyMC0wMS0wMSIsICJyZWNvcmRpbmdfdGltZSI6ICIwOToyMDowMCIsICJzdW1fcmVwYWlyIjogMTIwMC4wfQ=="
+    }
+  ]
+}

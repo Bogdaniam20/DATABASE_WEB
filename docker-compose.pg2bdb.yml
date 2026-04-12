@@ -1,0 +1,22 @@
+# Сборка файлов Berkeley DB на Linux внутри Docker (обход проблем pip berkeleydb на Windows).
+# Запуск из корня проекта:
+#   docker compose -f docker-compose.pg2bdb.yml run --rm pg2bdb
+#
+# PostgreSQL должен быть доступен с хоста. Для БД на этой же машине (Windows)
+# контейнер подключается по host.docker.internal — при отказе в подключении
+# добавьте в pg_hba.conf разрешение для подсети Docker (часто 172.16.0.0/12)
+# и проверьте listen_addresses в postgresql.conf.
+
+services:
+  pg2bdb:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.pg2bdb
+    env_file: .env
+    environment:
+      DB_HOST: host.docker.internal
+    volumes:
+      - ./berkeleydb_export:/output
+    command: ["python", "scripts/pg_to_berkeleydb.py", "--output-dir", "/output"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
